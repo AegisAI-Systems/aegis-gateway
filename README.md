@@ -70,3 +70,38 @@ Read [AGENTS.md](AGENTS.md), [DEVELOPMENT.md](DEVELOPMENT.md), and [SECURITY.md]
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Local development
+
+Requirements: stable Rust with the `rustfmt` and `clippy` components.
+
+Start the server from the repository root:
+
+```powershell
+cargo run -p gateway-server
+```
+
+The default bind address is `127.0.0.1:8080`. To override it for a deliberate local network setup:
+
+```powershell
+$env:AEGIS_GATEWAY_BIND = '127.0.0.1:9090'
+cargo run -p gateway-server
+```
+
+Check health endpoints:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/health/live
+Invoke-RestMethod http://127.0.0.1:8080/health/ready
+```
+
+Run quality checks:
+
+```powershell
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-features
+```
+
+Stop the server with Ctrl+C. Do not expose this early development server to an untrusted network.
