@@ -52,3 +52,23 @@ A PR should include:
 ## Secrets and releases
 
 Never commit credentials, private keys, tokens, real customer data, or raw production prompts. Use local environment files excluded from version control and a managed secrets solution in production. Releases require explicit owner approval.
+
+## Manual graceful-shutdown test (M0)
+
+The automated test `serve_terminates_after_shutdown_trigger` (in `crates/gateway-server/src/lib.rs`) verifies that `serve` stops and returns after its injected shutdown future resolves. It does **not** exercise the OS signal listener in `main.rs`, so signal handling is verified manually with the procedure below. Repeat it whenever `shutdown_signal` or `serve` changes.
+
+1. Start the server and expect a log line `Aegis Gateway is listening`.
+   - **Windows (CMD):** port `8080` can fail with a socket permission error on some Windows machines, so use `127.0.0.1:18080`:
+     ```
+     set AEGIS_GATEWAY_BIND=127.0.0.1:18080
+     cargo run -p gateway-server
+     ```
+   - **Unix:** use the default address (`127.0.0.1:8080`): `cargo run -p gateway-server`.
+2. Confirm it serves; the response must be `{"status":"ok"}`.
+   - **Windows:** `curl http://127.0.0.1:18080/health/live`
+   - **Unix:** `curl http://127.0.0.1:8080/health/live`
+3. Send the shutdown signal:
+   - **Windows:** press `Ctrl+C` in the same terminal that is running the server. (Do not use `Stop-Process` or Task Manager; those kill the process without running the handler.)
+   - **Unix:** run `kill -TERM <pid>` (or `kill -INT <pid>`, or press `Ctrl+C`) from another shell.
+4. Expected: logs `shutdown signal received`, then `Aegis Gateway shutdown complete`; the process exits with code 0 within a few seconds (`echo $?` on Unix, `echo %ERRORLEVEL%` in CMD). Afterwards the port no longer accepts connections.
+5. Failure: the process keeps running more than about 10 seconds after the signal, exits non-zero, panics, or exits without logging `shutdown complete`. Also repeat with an open keep-alive connection (`curl` with `--keepalive-time`, or a held-open TCP connection); a hang here is a failure.

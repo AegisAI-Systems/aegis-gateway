@@ -1,6 +1,6 @@
 use axum::extract::DefaultBodyLimit;
 use gateway_core::GatewayConfig;
-use gateway_server::{Readiness, app};
+use gateway_server::{Readiness, app, serve};
 use std::{error::Error, process::ExitCode};
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
@@ -36,9 +36,7 @@ async fn run() -> Result<(), Box<dyn Error>> {
 
     let router = app(readiness).layer(DefaultBodyLimit::max(1024 * 1024));
 
-    axum::serve(listener, router)
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    serve(listener, router, shutdown_signal()).await?;
 
     tracing::info!("Aegis Gateway shutdown complete");
     Ok(())
