@@ -1,8 +1,4 @@
-use axum::{
-    Json, Router,
-    http::StatusCode,
-    routing::get,
-};
+use axum::{Json, Router, http::StatusCode, routing::get};
 use serde::Serialize;
 use std::sync::{
     Arc,
@@ -31,14 +27,9 @@ async fn live() -> Json<HealthResponse> {
     Json(HealthResponse { status: "ok" })
 }
 
-async fn ready(
-    readiness: axum::extract::State<Readiness>,
-) -> (StatusCode, Json<HealthResponse>) {
+async fn ready(readiness: axum::extract::State<Readiness>) -> (StatusCode, Json<HealthResponse>) {
     if readiness.is_ready() {
-        (
-            StatusCode::OK,
-            Json(HealthResponse { status: "ready" }),
-        )
+        (StatusCode::OK, Json(HealthResponse { status: "ready" }))
     } else {
         (
             StatusCode::SERVICE_UNAVAILABLE,
