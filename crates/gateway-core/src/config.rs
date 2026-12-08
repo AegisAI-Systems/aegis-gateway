@@ -12,8 +12,8 @@ impl GatewayConfig {
     /// Defaults to loopback so a local development server is not exposed
     /// to the network unless the operator explicitly configures a bind address.
     pub fn from_env() -> Result<Self, ConfigError> {
-        let raw_address = env::var("AEGIS_GATEWAY_BIND")
-            .unwrap_or_else(|_| "127.0.0.1:8080".to_owned());
+        let raw_address =
+            env::var("AEGIS_GATEWAY_BIND").unwrap_or_else(|_| "127.0.0.1:8080".to_owned());
 
         Self::from_bind_address(&raw_address)
     }
@@ -35,9 +35,10 @@ pub enum ConfigError {
 impl std::fmt::Display for ConfigError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::InvalidBindAddress(value) => {
-                write!(formatter, "invalid AEGIS_GATEWAY_BIND socket address: {value}")
-            }
+            Self::InvalidBindAddress(value) => write!(
+                formatter,
+                "invalid AEGIS_GATEWAY_BIND socket address: {value}"
+            ),
         }
     }
 }
